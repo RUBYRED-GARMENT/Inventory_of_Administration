@@ -59,12 +59,15 @@ button{transition:transform .15s}button:active{transform:scale(.95)}
 @keyframes shake{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
 @keyframes pop{40%{transform:scale(1.07)}to{transform:scale(.92);opacity:0}}
 @keyframes fade{to{opacity:0;visibility:hidden}}
+.card .wide{width:100%;padding:13px;font-size:1.15rem}
+.end{margin-inline-start:auto}.total{margin-bottom:16px}
+.pw{display:flex;gap:8px;direction:ltr}.pw input{flex:1}
 </style>
 </head>
 <body>
 <div id="load" hidden></div>
 <div id="login"><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b dir="ltr">RUBYRED</b><span>Administration Inventory<br>مخزون الشؤون الإدارية</span>
-<input id="pw" type="password" placeholder="Password / كلمة السر" autocomplete="current-password" required><p id="msg" role="alert"></p><button class="main">Login / دخول</button></form></div>
+<div class="pw"><input id="pw" type="password" placeholder="Password / كلمة السر" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false">👁️</button></div><p id="msg" role="alert"></p><button class="main">Login / دخول</button></form></div>
 <header id="head"></header>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
@@ -82,7 +85,7 @@ top:['Most used product','المنتج الأكثر استخداماً','En çok
 ok:['Saved','تم الحفظ','Kaydedildi'],qtyE:['Enter a quantity above zero','أدخل كمية أكبر من صفر','Sıfırdan büyük miktar girin'],deptE:['Choose a department','اختر القسم','Departman seçin'],stock:['Quantity exceeds available stock','الكمية أكبر من المتاح','Miktar mevcut stoktan fazla'],fields:['Fill in all fields','أكمل جميع الحقول','Tüm alanları doldurun'],auth:['Wrong access code. Reload and try again','رمز الدخول خطأ. أعد تحميل الصفحة','Erişim kodu yanlış. Sayfayı yenileyin'],net:['Could not reach the sheet. Check your connection and retry','تعذر الاتصال. تحقق من الإنترنت وأعد المحاولة','Bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin'],price:['Unit price','سعر الوحدة','Birim fiyat'],cost:['Cost','التكلفة','Maliyet'],plog:['Purchase log','سجل المشتريات','Satın alma kaydı'],
 buyCost:['Total purchase cost','إجمالي تكلفة المشتريات','Toplam alım maliyeti'],useCost:['Total used cost','إجمالي تكلفة المصروف','Toplam kullanım maliyeti'],deptCost:['Highest cost department','أعلى قسم تكلفة','En maliyetli departman'],prodCost:['Highest purchase cost product','أعلى منتج تكلفة في الشراء','Alım maliyeti en yüksek ürün'],asked:['Most requested product','أكثر منتج عليه طلب','En çok talep edilen ürün'],
 similar:['A similar product exists. OK: use it. Cancel: add as new.','يوجد منتج باسم مشابه. موافق: استخدمه. إلغاء: أضف كمنتج جديد.','Benzer ürün var. Tamam: onu kullan. İptal: yeni ekle.'],
-stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
+totalCost:['Total cost','إجمالي التكلفة','Toplam maliyet'],stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
 period:['Data period','فترة البيانات','Veri dönemi'],last:['Last movement','آخر حركة','Son hareket'],count:['Number of products','عدد المنتجات','Ürün sayısı'],moves:['Number of transactions','عدد الحركات','İşlem sayısı'],lowN:['Low stock products','منتجات منخفضة','Düşük stoklu ürün'],outN:['Out of stock products','منتجات نافدة','Tükenen ürün'],summary:['Department summary','ملخص الأقسام','Departman özeti'],
 wrong:['Wrong password','كلمة السر غير صحيحة','Yanlış şifre'],
 demo:['Demo mode: changes are not saved','وضع تجريبي: لا يتم حفظ التغييرات','Demo modu: değişiklikler kaydedilmez']};
@@ -136,17 +139,18 @@ const views={
 function cards(){
   const list=D.products.filter(p=>(filter=='all'||state(p)==filter)&&names(p.name).includes(q.toLowerCase()));
   $('#cards').innerHTML=list.map(p=>{const i=D.products.indexOf(p),s=state(p),d=draft[p.name]||{};return `<article class="card" style="--c:${color(s)}" data-i="${i}">
-<h3>${esc(pn(p.name))}</h3><span class="st">${t(s)}</span> ${Math.round(pct(p))}%${p.current<=p.min&&p.min>0?` <div class="st">${t('below')}</div>`:''}
+<h3>${esc(pn(p.name))}</h3><span class="st">${t(s)}</span> ${Math.round(pct(p))}%
 <div class="bar"><i style="width:${Math.min(100,pct(p))}%"></i></div>
 <div class="nums">${['total','current','used'].map(k=>`<span>${t(k)}<b>${p[k]}</b></span>`).join('')}</div><small>${esc(tr(UNITS,p.unit))}</small>
 <div class="row"><button data-step="-1" aria-label="-">−</button><input type="number" min="0" step="any" value="${d.qty??1}" data-f="qty" aria-label="${t('qty')}"><button data-step="1" aria-label="+">+</button></div>
-<div class="row"><select data-f="dept"><option value="">${t('dept')}</option>${deptOpts(d.dept)}</select><button class="main" data-act="issue" ${s=='out'?'disabled':''}>${t('issue')}</button></div>
-<div class="row"><label>${t('min')} <input type="number" min="0" data-min value="${p.min}" style="width:80px"></label></div></article>`}).join('')||`<p>${t('none')}</p>`;
+<div class="row"><select data-f="dept"><option value="">${t('dept')}</option>${deptOpts(d.dept)}</select></div><div class="row"><button class="main wide" data-act="issue" ${s=='out'?'disabled':''}>${t('issue')}</button></div></article>`}).join('')||`<p>${t('none')}</p>`;
 }
 
 function history(){
   const r=inRange().filter(u=>(!fdept||u.dept==fdept)&&(!fprod||u.product==fprod)).reverse();
-  return table(['dept','product','qty','date','time'],r.map(u=>[tr(DEPTS,u.dept),u.product,u.qty,u.date,u.time]));
+  const cost=u=>u.cost??u.qty*avg(u.product),sum=r.reduce((a,u)=>a+cost(u),0);
+  return `<div class="grid total"><div class="card kpi"><i>💰</i><span>${t('totalCost')}${fdept?' - '+esc(tr(DEPTS,fdept)):''}</span><b>${money(sum)}</b><em>${t('moves')}: ${r.length}</em></div></div>`
+    +table(['dept','product','qty','cost','date','time'],r.map(u=>[tr(DEPTS,u.dept),u.product,u.qty,money(cost(u)),u.date,u.time]));
 }
 function plog(){
   const r=D.purchases.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(!fprod||x.product==fprod)).reverse();
@@ -166,7 +170,7 @@ function stats(){
   const sum=m=>round(D.usage.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.qty,0));
   const cur=sum(now),prev=sum(d.toISOString().slice(0,7));
   const mean=P.reduce((a,x)=>a+x.qty,0)/(P.length||1);
-  const alerts=D.products.map(p=>{const s=state(p),flags=[];if(s=='low'||s=='out')flags.push(t(s));if(p.min>0&&p.current<=p.min)flags.push(t('below'));if(P.some(x=>x.k[0]==p.name&&x.qty>mean*1.5))flags.push(t('high'));return [p.name,p.current,flags.join(' / ')]}).filter(x=>x[2]);
+  const alerts=D.products.map(p=>{const s=state(p),flags=[];if(s=='low'||s=='out')flags.push(t(s));if(P.some(x=>x.k[0]==p.name&&x.qty>mean*1.5))flags.push(t('high'));return [p.name,p.current,flags.join(' / ')]}).filter(x=>x[2]);
   const card=(icon,h,v,s)=>`<article class="card kpi"><i>${icon}</i><span>${h}</span><b>${esc(v)}</b><em>${esc(s)}</em></article>`;
   const sec=(k,h,r)=>`<h2>${t(k)}</h2>${table(h,r)}`;
   return `${range()}<div class="grid">${card('🛒',t('buyCost'),money(add(PC)),'')}${card('📤',t('useCost'),money(add(DC)),'')}${card('🏢',t('deptCost'),DC[0]?.[0]??'-',DC[0]?money(DC[0][1]):'')}${card('💰',t('prodCost'),pn(PC[0]?.[0]??'-'),PC[0]?money(PC[0][1]):'')}${card('📦',t('top'),pn(top?.k[0]??'-'),top?.qty??'')}${card('🔥',t('asked'),pn(asked?.k[0]??'-'),asked?`${asked.n} ${t('req')}`:'')}${card('📅',t('change'),`${cur} / ${prev}`,prev?`${cur>=prev?'+':''}${Math.round((cur-prev)/prev*100)}%`:'-')}</div>`
@@ -200,8 +204,8 @@ function reportData(){
 }
 function showReports(){
   const R=reportData();
-  $('#dlg').innerHTML=`<div class="row">${btn('stockR','data-report="stock"',report=='stock')}${btn('usage','data-report="usage"',report=='usage')}${btn('close','data-act="close"')}</div>${report=='usage'?range():''}<p>${R.period}</p>
-  <div class="grid">${R.kpi.map(([k,v])=>`<div class="card kpi"><span>${t(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>${R.extra?`<h2>${R.extra.title}</h2>${table(R.extra.h,R.extra.r)}`:''}<h2>${R.title}</h2>${table(R.h,R.r)}<p>${btn('export','data-act="export"',true)}</p>`;
+  $('#dlg').innerHTML=`<div class="row">${btn('stockR','data-report="stock"',report=='stock')}${btn('usage','data-report="usage"',report=='usage')}${btn('close','data-act="close"')}<button class="main end" data-act="export">${t('export')}</button></div>${report=='usage'?range():''}<p>${R.period}</p>
+  <div class="grid">${R.kpi.map(([k,v])=>`<div class="card kpi"><span>${t(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>${R.extra?`<h2>${R.extra.title}</h2>${table(R.extra.h,R.extra.r)}`:''}<h2>${R.title}</h2>${table(R.h,R.r)}`;
   if(!$('#dlg').open)$('#dlg').showModal();
 }
 function exportXlsx(){
@@ -262,6 +266,7 @@ async function send(body,slot){
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.id=='eye'){const i=$('#pw'),show=i.type=='password';i.type=show?'text':'password';b.textContent=show?'🙈':'👁️';b.setAttribute('aria-pressed',show);return}
   const d=b.dataset,c=b.closest('.card');
   if(d.view){view=d.view;render()}
   if(d.filter){filter=d.filter;render()}
