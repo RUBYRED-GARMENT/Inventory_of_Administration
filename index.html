@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUBYRED | Administration Inventory</title>
+<link rel="icon" href="pic/logooo.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#170a0d;--panel:#271116;--line:#54222c;--ink:#f6e9ea;--mute:#c29ca2;--thread:#c0283f;--g:#43c08a;--y:#e8c34a;--r:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
+header,main{max-width:1200px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:2px dashed var(--thread)}
+h1{font-size:1.3rem;margin:0;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+h1 img{height:48px;width:auto}h1 b{display:block;letter-spacing:2px}h1 small{display:block;font-size:.8rem;font-weight:400;color:var(--mute)}
+h2{font-size:1.05rem;margin:24px 0 8px}
+button,input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+button{cursor:pointer}button:disabled{opacity:.5}
+button.on,button.main{background:var(--thread);color:#fff;border-color:var(--thread);font-weight:600}
+:focus-visible{outline:2px solid var(--thread);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-inline-start:5px solid var(--c);border-radius:8px;padding:14px}
+.card h3{margin:0;font-size:1.05rem}.card .row{margin:8px 0 0}
+.card input{flex:1;width:60px;text-align:center}.card select{flex:1}
+.bar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--c)}
+.st{color:var(--c);font-weight:600}
+.nums{display:flex;justify-content:space-between;color:var(--mute);font-size:.85rem}.nums b{display:block;color:var(--ink);font-size:1.2rem}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{padding:8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute)}
+dialog{width:min(900px,95vw);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+#toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;padding:12px;border-radius:8px;color:#10151d;text-align:center;z-index:9}
+#load{position:fixed;top:0;inset-inline:0;height:3px;background:var(--thread);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}[hidden]{display:none!important}
+body{background:radial-gradient(circle at top,#3a0f18,var(--bg) 60%) fixed}
+header{border-bottom-color:#8e1b2e}
+button.on,button.main{background:linear-gradient(135deg,#c0283f,#7a1022)}
+.card{background:linear-gradient(160deg,#321620,var(--panel));transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #c0283f55}
+.anim .card,.anim .wrap{animation:in .5s both}
+.anim .card:nth-child(2n){animation-delay:.08s}.anim .card:nth-child(3n){animation-delay:.16s}
+.anim .bar i{animation:grow .9s ease-out both}
+.kpi{border-inline-start-width:1px;border-top:4px solid var(--thread)}
+.kpi span{color:var(--mute)}.kpi b{display:block;font-size:1.5rem;margin:6px 0}.kpi em{font-style:normal;color:#ff9aa8}
+.kpi i{float:inline-end;font-style:normal;font-size:1.6rem}
+button{transition:transform .15s}button:active{transform:scale(.95)}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}@keyframes grow{from{width:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="load" hidden></div>
+<header id="head"></header>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzE_QTsL8Lv0q5pJFtmAco2Q81kOJLBwcLMQ_yio0_1WLCgZqKR-JUWed4la3f3CxeD/exec'; // paste your Apps Script /exec URL here (empty = demo mode)
+
+// key: [English, Arabic, Turkish]
+const T={title:['Administration inventory','مخزون الشؤون الإدارية','İdari envanter'],dash:['Dashboard','لوحة المخزون','Panel'],buy:['Add purchase','إضافة مشتريات','Satın alma ekle'],hist:['Transactions','سجل الحركات','İşlemler'],stats:['Analytics','التحليلات','Analizler'],reports:['Reports','التقارير','Raporlar'],refresh:['Refresh','تحديث','Yenile'],
+all:['All products','كل المنتجات','Tüm ürünler'],safe:['Safe stock','مخزون آمن','Güvenli stok'],mod:['Moderate stock','مخزون متوسط','Orta stok'],low:['Low stock','مخزون منخفض','Düşük stok'],out:['Out of stock','نفد المخزون','Stok tükendi'],search:['Search products','ابحث عن منتج','Ürün ara'],
+total:['Purchased','المشتريات','Alınan'],current:['Available','المتاح','Mevcut'],used:['Used','المستخدم','Kullanılan'],issue:['Issue','صرف','Teslim et'],dept:['Department','القسم','Departman'],min:['Minimum stock','الحد الأدنى','Asgari stok'],below:['At or below minimum','عند الحد الأدنى أو أقل','Asgari seviyede veya altında'],
+product:['Product','المنتج','Ürün'],qty:['Quantity','الكمية','Miktar'],date:['Date','التاريخ','Tarih'],time:['Time','الوقت','Saat'],unit:['Unit','الوحدة','Birim'],status:['Status','الحالة','Durum'],save:['Save purchase','حفظ المشتريات','Kaydet'],from:['Start date','من تاريخ','Başlangıç'],to:['End date','إلى تاريخ','Bitiş'],
+empty:['Empty stock report','تقرير المنتجات النافدة','Tükenen stok raporu'],usage:['Usage report','تقرير الاستهلاك','Kullanım raporu'],export:['Export to Excel','تصدير إلى Excel','Excel’e aktar'],close:['Close','إغلاق','Kapat'],none:['Nothing to show','لا توجد بيانات','Gösterilecek veri yok'],req:['Requests','الطلبات','Talepler'],
+top:['Most used product','المنتج الأكثر استخداماً','En çok kullanılan ürün'],depts:['Highest consuming departments','الأقسام الأكثر استهلاكاً','En çok tüketen departmanlar'],rank:['Department usage ranking','ترتيب استخدام الأقسام','Departman kullanım sıralaması'],most:['Most requested products','المنتجات الأكثر طلباً','En çok talep edilenler'],detail:['Department consumption details','تفاصيل استهلاك الأقسام','Departman tüketim detayları'],alerts:['Stock alerts','تنبيهات المخزون','Stok uyarıları'],high:['High consumption','استهلاك مرتفع','Yüksek tüketim'],month:['Monthly usage','الاستهلاك الشهري','Aylık kullanım'],change:['This month vs last month','الشهر الحالي مقابل السابق','Bu ay / geçen ay'],
+ok:['Saved','تم الحفظ','Kaydedildi'],qtyE:['Enter a quantity above zero','أدخل كمية أكبر من صفر','Sıfırdan büyük miktar girin'],deptE:['Choose a department','اختر القسم','Departman seçin'],stock:['Quantity exceeds available stock','الكمية أكبر من المتاح','Miktar mevcut stoktan fazla'],fields:['Fill in all fields','أكمل جميع الحقول','Tüm alanları doldurun'],auth:['Wrong access code. Reload and try again','رمز الدخول خطأ. أعد تحميل الصفحة','Erişim kodu yanlış. Sayfayı yenileyin'],net:['Could not reach the sheet. Check your connection and retry','تعذر الاتصال. تحقق من الإنترنت وأعد المحاولة','Bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin'],price:['Unit price','سعر الوحدة','Birim fiyat'],cost:['Cost','التكلفة','Maliyet'],plog:['Purchase log','سجل المشتريات','Satın alma kaydı'],
+buyCost:['Total purchase cost','إجمالي تكلفة المشتريات','Toplam alım maliyeti'],useCost:['Total used cost','إجمالي تكلفة المصروف','Toplam kullanım maliyeti'],deptCost:['Highest cost department','أعلى قسم تكلفة','En maliyetli departman'],prodCost:['Highest purchase cost product','أعلى منتج تكلفة في الشراء','Alım maliyeti en yüksek ürün'],asked:['Most requested product','أكثر منتج عليه طلب','En çok talep edilen ürün'],
+similar:['A similar product exists. OK: use it. Cancel: add as new.','يوجد منتج باسم مشابه. موافق: استخدمه. إلغاء: أضف كمنتج جديد.','Benzer ürün var. Tamam: onu kullan. İptal: yeni ekle.'],
+demo:['Demo mode: changes are not saved','وضع تجريبي: لا يتم حفظ التغييرات','Demo modu: değişiklikler kaydedilmez']};
+const DEPTS={Production:['Production','الإنتاج','Üretim'],Accounts:['Accounts','الحسابات','Muhasebe'],Customs:['Customs','الجمارك','Gümrük'],HR:['HR','الموارد البشرية','İK'],Warehouse:['Warehouse','المخازن','Depo'],Quality:['Quality','الجودة','Kalite'],IT:['IT','تكنولوجيا المعلومات','BT']};
+const UNITS={Piece:['Piece','قطعة','Adet'],Pack:['Pack','عبوة','Paket'],Box:['Box','صندوق','Kutu'],Roll:['Roll','رول','Rulo'],Ream:['Ream','رزمة','Top'],Liter:['Liter','لتر','Litre'],Kg:['Kg','كجم','Kg']};
+
+let L=0,view='dash',filter='all',q='',from='',to='',report='empty',busy=false,draft={},pending={},key='';
+let D={today:new Date().toLocaleDateString('en-CA'),products:[],usage:[],purchases:[]};
+const CUR='EGP';
+const money=n=>n.toLocaleString('en',{maximumFractionDigits:2})+' '+CUR;
+const avg=name=>{const l=D.purchases.filter(x=>x.product.toLowerCase()==name.toLowerCase()&&x.price!=null),n=l.reduce((a,x)=>a+x.qty,0);return n?l.reduce((a,x)=>a+x.qty*x.price,0)/n:0};
+const $=s=>document.querySelector(s);
+const t=k=>T[k][L], tr=(o,k)=>o[k]?o[k][L]:k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const round=n=>Math.round(n*1000)/1000;
+const pct=p=>p.total?Math.max(0,p.current/p.total*100):0;
+const state=p=>p.current<=0?'out':pct(p)>=75?'safe':pct(p)>=50?'mod':'low';
+const color=s=>`var(--${s=='safe'?'g':s=='mod'?'y':'r'})`;
+const btn=(k,attr,on)=>`<button ${attr} class="${on?'on':''}">${t(k)}</button>`;
+const opts=(o,sel)=>Object.keys(o).map(k=>`<option value="${k}" ${k==sel?'selected':''}>${o[k][L]}</option>`).join('');
+const table=(h,r)=>r.length?`<div class="wrap"><table><tr>${h.map(k=>`<th>${t(k)}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td>${esc(h[i]=='product'?pn(c):c)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<p>${t('none')}</p>`;
+const pn=n=>{const p=D.products.find(x=>x.name===n);return p&&[p.name,p.ar,p.tr][L]||n};
+const names=n=>{const p=D.products.find(x=>x.name===n)||{};return [n,p.ar,p.tr].join(' ').toLowerCase()};
+const inRange=()=>D.usage.filter(u=>(!from||u.date>=from)&&(!to||u.date<=to));
+const range=()=>`<div class="row">${['from','to'].map(k=>`<label>${t(k)} <input type="date" data-range="${k}" value="${k=='from'?from:to}"></label>`).join('')}</div>`;
+function group(list,f){const m={};list.forEach(u=>{const k=f(u).join('|');m[k]??={k:f(u),n:0,qty:0};m[k].n++;m[k].qty=round(m[k].qty+u.qty)});return Object.values(m)}
+
+let shown='';
+function render(){
+  D.purchases??=[];
+  $('#main').classList.toggle('anim',shown!=(shown=view+filter));
+  document.documentElement.lang=['en','ar','tr'][L];
+  document.documentElement.dir=L==1?'rtl':'ltr';
+  document.title='RUBYRED | '+t('title');
+  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b dir="ltr">RUBYRED</b><small>${t('title')}</small></span></h1>${['dash','buy','hist','stats'].map(v=>btn(v,`data-view="${v}"`,view==v)).join('')}${btn('reports','data-act="reports"')}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
+  $('#main').innerHTML=(API?'':`<p class="st" style="--c:var(--y)">${t('demo')}</p>`)+views[view]();
+  if(view=='dash')cards();
+}
+
+const views={
+  dash:()=>`<div class="row">${['all','safe','mod','low','out'].map(f=>btn(f,`data-filter="${f}"`,filter==f)).join('')}<input id="search" list="names" placeholder="${t('search')}" value="${esc(q)}"><datalist id="names">${D.products.map(p=>`<option value="${esc(pn(p.name))}">`).join('')}</datalist></div><div class="grid" id="cards"></div>`,
+  buy:()=>`<h2>${t('buy')}</h2><form id="buy" class="row"><input name="product" list="all" placeholder="${t('product')}" required><datalist id="all">${D.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><input name="qty" type="number" min="0.001" step="any" placeholder="${t('qty')}" required><input name="date" type="date" value="${D.today}" required aria-label="${t('date')}"><input name="price" type="number" min="0" step="any" placeholder="${t('price')}" required><select name="unit" aria-label="${t('unit')}">${opts(UNITS)}</select><button class="main">${t('save')}</button></form>`,
+  hist:()=>`<h2>${t('hist')}</h2><input id="find" placeholder="${t('search')}">${range()}<div id="rows">${history()}</div><h2>${t('plog')}</h2><div id="prows">${plog()}</div>`,
+  stats
+};
+
+function cards(){
+  const list=D.products.filter(p=>(filter=='all'||state(p)==filter)&&names(p.name).includes(q.toLowerCase()));
+  $('#cards').innerHTML=list.map(p=>{const i=D.products.indexOf(p),s=state(p),d=draft[p.name]||{};return `<article class="card" style="--c:${color(s)}" data-i="${i}">
+<h3>${esc(pn(p.name))}</h3><span class="st">${t(s)}</span> ${Math.round(pct(p))}%${p.current<=p.min&&p.min>0?` <div class="st">${t('below')}</div>`:''}
+<div class="bar"><i style="width:${Math.min(100,pct(p))}%"></i></div>
+<div class="nums">${['total','current','used'].map(k=>`<span>${t(k)}<b>${p[k]}</b></span>`).join('')}</div><small>${esc(tr(UNITS,p.unit))}</small>
+<div class="row"><button data-step="-1" aria-label="-">−</button><input type="number" min="0" step="any" value="${d.qty??1}" data-f="qty" aria-label="${t('qty')}"><button data-step="1" aria-label="+">+</button></div>
+<div class="row"><select data-f="dept"><option value="">${t('dept')}</option>${opts(DEPTS,d.dept)}</select><button class="main" data-act="issue" ${s=='out'?'disabled':''}>${t('issue')}</button></div>
+<div class="row"><label>${t('min')} <input type="number" min="0" data-min value="${p.min}" style="width:80px"></label></div></article>`}).join('')||`<p>${t('none')}</p>`;
+}
+
+function history(s=''){
+  const r=inRange().filter(u=>[names(u.product),u.dept,tr(DEPTS,u.dept)].join(' ').toLowerCase().includes(s.toLowerCase())).reverse();
+  return table(['product','dept','qty','date','time'],r.map(u=>[u.product,tr(DEPTS,u.dept),u.qty,u.date,u.time]));
+}
+
+function plog(s=''){
+  const r=D.purchases.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&names(x.product).includes(s.toLowerCase())).reverse();
+  return table(['product','qty','unit','price','cost','date'],r.map(x=>[x.product,x.qty,tr(UNITS,x.unit),x.price==null?'-':money(x.price),x.price==null?'-':money(x.qty*x.price),x.date]));
+}
+function stats(){
+  const u=inRange(),P=group(u,x=>[x.product]),Dp=group(u,x=>[tr(DEPTS,x.dept)]),DP=group(u,x=>[tr(DEPTS,x.dept),x.product]);
+  const by=k=>(a,b)=>b[k]-a[k];
+  const top=[...P].sort(by('qty'))[0],asked=[...P].sort(by('n'))[0];
+  const uc=x=>x.cost??x.qty*avg(x.product);
+  const total=(list,key,val)=>{const m={};list.forEach(x=>m[key(x)]=(m[key(x)]||0)+val(x));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const bought=D.purchases.filter(x=>x.price!=null&&(!from||x.date>=from)&&(!to||x.date<=to));
+  const PC=total(bought,x=>x.product,x=>x.qty*x.price),DC=total(u,x=>tr(DEPTS,x.dept),uc);
+  const add=l=>l.reduce((a,x)=>a+x[1],0);
+  const months=group(u,x=>[x.date.slice(0,7)]).sort((a,b)=>b.k[0].localeCompare(a.k[0]));
+  const d=new Date(D.today.slice(0,7)+'-15'),now=D.today.slice(0,7);d.setMonth(d.getMonth()-1);
+  const sum=m=>round(D.usage.filter(x=>x.date.startsWith(m)).reduce((a,x)=>a+x.qty,0));
+  const cur=sum(now),prev=sum(d.toISOString().slice(0,7));
+  const mean=P.reduce((a,x)=>a+x.qty,0)/(P.length||1);
+  const alerts=D.products.map(p=>{const s=state(p),flags=[];if(s=='low'||s=='out')flags.push(t(s));if(p.min>0&&p.current<=p.min)flags.push(t('below'));if(P.some(x=>x.k[0]==p.name&&x.qty>mean*1.5))flags.push(t('high'));return [p.name,p.current,flags.join(' / ')]}).filter(x=>x[2]);
+  const card=(icon,h,v,s)=>`<article class="card kpi"><i>${icon}</i><span>${h}</span><b>${esc(v)}</b><em>${esc(s)}</em></article>`;
+  const sec=(k,h,r)=>`<h2>${t(k)}</h2>${table(h,r)}`;
+  return `${range()}<div class="grid">${card('🛒',t('buyCost'),money(add(PC)),'')}${card('📤',t('useCost'),money(add(DC)),'')}${card('🏢',t('deptCost'),DC[0]?.[0]??'-',DC[0]?money(DC[0][1]):'')}${card('💰',t('prodCost'),pn(PC[0]?.[0]??'-'),PC[0]?money(PC[0][1]):'')}${card('📦',t('top'),pn(top?.k[0]??'-'),top?.qty??'')}${card('🔥',t('asked'),pn(asked?.k[0]??'-'),asked?`${asked.n} ${t('req')}`:'')}${card('📅',t('change'),`${cur} / ${prev}`,prev?`${cur>=prev?'+':''}${Math.round((cur-prev)/prev*100)}%`:'-')}</div>`
+  +sec('deptCost',['dept','cost'],DC.map(x=>[x[0],money(x[1])]))
+  +sec('prodCost',['product','cost'],PC.map(x=>[x[0],money(x[1])]))
+  +sec('depts',['dept','qty','req'],Dp.sort(by('qty')).map(x=>[...x.k,x.qty,x.n]))
+  +sec('rank',['dept','product','req'],[...DP].sort(by('n')).map(x=>[...x.k,x.n]))
+  +sec('most',['product','req','qty'],P.sort(by('n')).map(x=>[...x.k,x.n,x.qty]))
+  +sec('detail',['dept','product','req','qty'],DP.sort((a,b)=>a.k[0].localeCompare(b.k[0])||b.n-a.n).map(x=>[...x.k,x.n,x.qty]))
+  +sec('alerts',['product','current','status'],alerts)
+  +sec('month',['date','qty','req'],months.map(x=>[x.k[0],x.qty,x.n]));
+}
+
+function reportData(){
+  if(report=='empty')return {h:['product','total','used','current','status'],r:D.products.filter(p=>p.current<=0).map(p=>[p.name,p.total,p.used,p.current,t('out')])};
+  const u=inRange().map(x=>({...x,d:tr(DEPTS,x.dept)})).sort((a,b)=>a.d.localeCompare(b.d)||a.product.localeCompare(b.product)||(a.date+a.time).localeCompare(b.date+b.time));
+  const sums={};group(u,x=>[x.d,x.product]).forEach(g=>sums[g.k.join('|')]=g.qty);
+  return {h:['dept','product','qty','total','date','time'],r:u.map(x=>[x.d,x.product,x.qty,sums[x.d+'|'+x.product],x.date,x.time])};
+}
+function showReports(){
+  const {h,r}=reportData();
+  // in the usage report the "total" column is the total issued for that department and product
+  const head=report=='usage'?h.map(k=>k=='total'?'used':k):h;
+  $('#dlg').innerHTML=`<div class="row">${btn('empty','data-report="empty"',report=='empty')}${btn('usage','data-report="usage"',report=='usage')}${btn('close','data-act="close"')}</div>${report=='usage'?range():''}${table(head,r)}<p>${btn('export','data-act="export"',true)}</p>`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+function exportXlsx(){
+  let {h,r}=reportData();
+  if(report=='usage')h=h.map(k=>k=='total'?'used':k);
+  const ws=XLSX.utils.aoa_to_sheet([h.map(t),...r.map(x=>x.map((c,i)=>h[i]=='product'?pn(c):c))]),wb=XLSX.utils.book_new();
+  ws['!cols']=h.map(()=>({wch:20}));ws['!autofilter']={ref:ws['!ref']};
+  wb.Workbook={Views:[{RTL:L==1}]};
+  XLSX.utils.book_append_sheet(wb,ws,report);
+  XLSX.writeFile(wb,`${report}-report-${D.today}.xlsx`);
+}
+
+function toast(k,good){const e=$('#toast');e.textContent=t(k);e.style.background=good?'var(--g)':'var(--r)';
+  ($('#dlg').open?$('#dlg'):document.body).append(e);e.hidden=false;clearTimeout(e.timer);e.timer=setTimeout(()=>e.hidden=true,4000)}
+
+async function call(body){
+  if(!API)return demo(body);
+  let j;
+  try{j=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,key})})).json()}catch(e){throw Error('net')}
+  if(!j.ok)throw Error(j.error);
+  D=j.data;
+}
+function demo(b){
+  const p=D.products.find(x=>x.name.toLowerCase()==String(b.product).toLowerCase());
+  if(b.action=='issue'){p.used=round(p.used+b.qty);p.current=round(p.total-p.used);D.usage.push({cost:b.qty*avg(p.name),product:p.name,dept:b.dept,qty:b.qty,date:D.today,time:new Date().toTimeString().slice(0,8)})}
+  if(b.action=='purchase'){D.purchases.push({product:p?p.name:b.product,qty:b.qty,date:b.date,unit:p?p.unit:b.unit,price:b.price});if(p){p.total+=b.qty;p.current=round(p.total-p.used)}else D.products.push({name:b.product,total:b.qty,used:0,current:b.qty,unit:b.unit,min:0})}
+  if(b.action=='min')p.min=b.min;
+}
+async function send(body,slot){
+  if(busy)return false;
+  busy=true;$('#load').hidden=false;
+  // same id is reused after a network failure, so a retry is never recorded twice
+  const sig=JSON.stringify(body);
+  const id=pending[sig]??=Date.now()+'-'+Math.random().toString(36).slice(2);
+  let ok=false;
+  try{await call({...body,id});ok=true;delete pending[sig];if(slot)delete draft[slot];if(body.action!='load')toast('ok',true)}
+  catch(e){const k=e.message=='qty'?'qtyE':e.message=='dept'?'deptE':T[e.message]?e.message:'net';if(k!='net')delete pending[sig];toast(k)}
+  busy=false;$('#load').hidden=true;
+  return ok;
+}
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset,c=b.closest('.card');
+  if(d.view){view=d.view;render()}
+  if(d.filter){filter=d.filter;render()}
+  if(d.report){report=d.report;showReports()}
+  if(d.act=='reports')showReports();
+  if(d.act=='close')$('#dlg').close();
+  if(d.act=='export')exportXlsx();
+  if(d.act=='refresh'&&await send({action:'load'}))render();
+  if(d.step){const i=c.querySelector('[data-f=qty]'),p=D.products[c.dataset.i];i.value=Math.min(p.current,Math.max(0,round(+i.value+ +d.step)));(draft[p.name]??={}).qty=i.value}
+  if(d.act=='issue'){
+    const p=D.products[c.dataset.i],qty=round(+c.querySelector('[data-f=qty]').value),dept=c.querySelector('[data-f=dept]').value;
+    if(!(qty>0))return toast('qtyE');
+    if(qty>p.current)return toast('stock');
+    if(!dept)return toast('deptE');
+    b.disabled=true;
+    await send({action:'issue',product:p.name,qty,dept},p.name);
+    render();
+  }
+});
+document.addEventListener('input',e=>{
+  const x=e.target;
+  if(x.id=='search'){q=x.value;cards()}
+  if(x.id=='find'){$('#rows').innerHTML=history(x.value);$('#prows').innerHTML=plog(x.value)}
+  if(x.dataset.f){const p=D.products[x.closest('.card').dataset.i];(draft[p.name]??={})[x.dataset.f]=x.value}
+});
+document.addEventListener('change',async e=>{
+  const x=e.target;
+  if(x.id=='lang'){L=+x.value;render()}
+  if(x.dataset.range){x.dataset.range=='from'?from=x.value:to=x.value;$('#dlg').open?showReports():render()}
+  if('min' in x.dataset){await send({action:'min',product:D.products[x.closest('.card').dataset.i].name,min:+x.value});render()}
+});
+function distance(a,b){
+  let r=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(n[j-1]+1,r[j]+1,r[j-1]+(a[i-1]==b[j-1]?0:1));r=n}
+  return r[b.length];
+}
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=Object.fromEntries(new FormData(e.target));b.qty=+b.qty;b.product=b.product.trim();
+  if(!b.product||!(b.qty>0)||!b.date)return toast('fields');
+  b.price=+b.price;
+  // typing the Arabic or Turkish name adds to the same product
+  const same=D.products.find(p=>[p.ar,p.tr].some(x=>x&&x.toLowerCase()==b.product.toLowerCase()));
+  if(same)b.product=same.name;
+  const n=b.product.toLowerCase();
+  if(!D.products.some(p=>p.name.toLowerCase()==n)){
+    const near=D.products.find(p=>n.length>3&&distance(n,p.name.toLowerCase())<=(n.length>6?2:1));
+    if(near&&confirm(`${t('similar')}\n\n${near.name}`))b.product=near.name;
+  }
+  if(await send({action:'purchase',...b})){view='dash';render()}
+});
+
+(async()=>{
+  if(API){key=prompt('Access code / رمز الدخول / Erişim kodu')||''}
+  else D.products=[['Tissue',100,20,'Box',10],['Paper Box',50,22,'Piece',10],['A4 Paper',40,30,'Ream',12],['Tape',30,30,'Roll',5]].map(([name,total,used,unit,min])=>({name,total,used,current:total-used,unit,min}));
+    D.purchases=D.products.map((p,i)=>({product:p.name,qty:p.total,date:D.today,unit:p.unit,price:[100,15,180,25][i]}));
+    D.usage=D.products.map((p,i)=>({product:p.name,dept:Object.keys(DEPTS)[i],qty:p.used,date:D.today,time:'09:00:00'}));
+  render();
+  if(API){await send({action:'load'});render();
+    setInterval(async()=>{if(!busy&&!$('#dlg').open&&!document.activeElement.matches('input,select')&&await send({action:'load'}))render()},60000)}
+})();
+</script>
+</body>
+</html>
