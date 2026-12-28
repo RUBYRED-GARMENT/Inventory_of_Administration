@@ -77,19 +77,20 @@ th{border-bottom:2px solid #7d1f30}
 #login form{box-shadow:0 20px 60px #0009,0 0 40px #b02a4026}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#e5343f;color:#fff;font-style:normal;font-weight:600}
 tr.new{background:#b02a4033}
+#lang2{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));inset-inline-end:16px}
 </style>
 </head>
 <body>
 <div id="load" hidden></div>
-<div id="login"><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b class="brand" dir="ltr">RUBY<i>RED</i></b><span>Administration Inventory<br>مخزون الشؤون الإدارية</span>
-<input id="un" placeholder="Username / اسم المستخدم" autocomplete="username" autocapitalize="off">
-<div class="pw"><input id="pw" type="password" placeholder="Password / كلمة السر" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false">👁️</button></div><p id="msg" role="alert"></p><button class="main">Login / دخول</button></form></div>
+<div id="login"><select id="lang2" aria-label="Language"><option value="0" selected>English</option><option value="1">العربية</option><option value="2">Türkçe</option></select><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b class="brand" dir="ltr">RUBY<i>RED</i></b><span id="ltitle">Administration inventory</span>
+<input id="un" placeholder="Username" autocomplete="username" autocapitalize="off">
+<div class="pw"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false">👁️</button></div><p id="msg" role="alert"></p><button class="main" id="lbtn">Login</button></form></div>
 <header id="head"></header>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbyR-MmlW_fBl0vCfvllHkZWT3mqCJNYY97eKAfAPsHyi79bbcNMEEDQ3lALtc-94tRj/exec'; // paste your Apps Script /exec URL here (empty = demo mode)
+const API = 'https://script.google.com/macros/s/AKfycbzE_QTsL8Lv0q5pJFtmAco2Q81kOJLBwcLMQ_yio0_1WLCgZqKR-JUWed4la3f3CxeD/exec'; // paste your Apps Script /exec URL here (empty = demo mode)
 
 // key: [English, Arabic, Turkish]
 const T={title:['Administration inventory','مخزون الشؤون الإدارية','İdari envanter'],dash:['Dashboard','لوحة المخزون','Panel'],buy:['Add purchase','إضافة مشتريات','Satın alma ekle'],hist:['Transactions','سجل الحركات','İşlemler'],stats:['Analytics','التحليلات','Analizler'],reports:['Reports','التقارير','Raporlar'],refresh:['Refresh','تحديث','Yenile'],
@@ -101,7 +102,8 @@ top:['Most used product','المنتج الأكثر استخداماً','En çok
 ok:['Saved','تم الحفظ','Kaydedildi'],qtyE:['Enter a quantity above zero','أدخل كمية أكبر من صفر','Sıfırdan büyük miktar girin'],deptE:['Choose a department','اختر القسم','Departman seçin'],stock:['Quantity exceeds available stock','الكمية أكبر من المتاح','Miktar mevcut stoktan fazla'],fields:['Fill in all fields','أكمل جميع الحقول','Tüm alanları doldurun'],auth:['Wrong access code. Reload and try again','رمز الدخول خطأ. أعد تحميل الصفحة','Erişim kodu yanlış. Sayfayı yenileyin'],net:['Could not reach the sheet. Check your connection and retry','تعذر الاتصال. تحقق من الإنترنت وأعد المحاولة','Bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin'],price:['Unit price','سعر الوحدة','Birim fiyat'],cost:['Cost','التكلفة','Maliyet'],plog:['Purchase log','سجل المشتريات','Satın alma kaydı'],
 buyCost:['Total purchase cost','إجمالي تكلفة المشتريات','Toplam alım maliyeti'],useCost:['Total used cost','إجمالي تكلفة المصروف','Toplam kullanım maliyeti'],deptCost:['Highest cost department','أعلى قسم تكلفة','En maliyetli departman'],prodCost:['Highest purchase cost product','أعلى منتج تكلفة في الشراء','Alım maliyeti en yüksek ürün'],asked:['Most requested product','أكثر منتج عليه طلب','En çok talep edilen ürün'],
 similar:['A similar product exists. OK: use it. Cancel: add as new.','يوجد منتج باسم مشابه. موافق: استخدمه. إلغاء: أضف كمنتج جديد.','Benzer ürün var. Tamam: onu kullan. İptal: yeni ekle.'],
-user:['User','المستخدم','Kullanıcı'],request:['Request','طلب','Talep et'],logout:['Log out','خروج','Çıkış'],sent:['Request sent, waiting for approval','تم إرسال الطلب في انتظار الموافقة','Talep gönderildi, onay bekliyor'],done:['This request was already handled','تم التعامل مع الطلب من قبل','Bu talep zaten işlendi'],approve:['Approve','موافقة','Onayla'],reject:['Reject','رفض','Reddet'],Pending:['Pending','قيد الانتظار','Bekliyor'],Approved:['Approved','تمت الموافقة','Onaylandı'],Rejected:['Rejected','مرفوض','Reddedildi'],totalCost:['Total cost','إجمالي التكلفة','Toplam maliyet'],stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
+user:['User','المستخدم','Kullanıcı'],request:['Request','طلب','Talep et'],logout:['Log out','خروج','Çıkış'],sent:['Request sent, waiting for approval','تم إرسال الطلب في انتظار الموافقة','Talep gönderildi, onay bekliyor'],done:['This request was already handled','تم التعامل مع الطلب من قبل','Bu talep zaten işlendi'],approve:['Approve','موافقة','Onayla'],reject:['Reject','رفض','Reddet'],adjust:['Adjust','تعديل الكمية','Miktarı değiştir'],accept:['Accept','قبول','Kabul et'],newQty:['New quantity','الكمية الجديدة','Yeni miktar'],was:['was','كانت','önceki'],
+Adjusted:['Adjusted, waiting for department','تم تعديل الكمية، بانتظار القسم','Değiştirildi, departman bekleniyor'],Accepted:['Department accepted, waiting for admin','وافق القسم، بانتظار الأدمن','Departman kabul etti, yönetici bekleniyor'],Declined:['Department declined','القسم رفض التعديل','Departman reddetti'],Pending:['Pending','قيد الانتظار','Bekliyor'],Approved:['Approved','تمت الموافقة','Onaylandı'],Rejected:['Rejected','مرفوض','Reddedildi'],uname:['Username','اسم المستخدم','Kullanıcı adı'],pass:['Password','كلمة السر','Şifre'],signin:['Login','دخول','Giriş'],showPw:['Show password','إظهار كلمة السر','Şifreyi göster'],totalCost:['Total cost','إجمالي التكلفة','Toplam maliyet'],stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
 period:['Data period','فترة البيانات','Veri dönemi'],last:['Last movement','آخر حركة','Son hareket'],count:['Number of products','عدد المنتجات','Ürün sayısı'],moves:['Number of transactions','عدد الحركات','İşlem sayısı'],lowN:['Low stock products','منتجات منخفضة','Düşük stoklu ürün'],outN:['Out of stock products','منتجات نافدة','Tükenen ürün'],summary:['Department summary','ملخص الأقسام','Departman özeti'],
 wrong:['Wrong password','كلمة السر غير صحيحة','Yanlış şifre'],
 demo:['Demo mode: changes are not saved','وضع تجريبي: لا يتم حفظ التغييرات','Demo modu: değişiklikler kaydedilmez']};
@@ -138,7 +140,7 @@ function render(){
   document.documentElement.lang=['en','ar','tr'][L];
   document.documentElement.dir=L==1?'rtl':'ltr';
   document.title='RUBYRED | '+t('title');
-  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b class="brand" dir="ltr">RUBY<i>RED</i></b><small>${t('title')}</small></span></h1>${(D.role=='dept'?['dash','req','hist']:['dash','req','buy','hist','stats']).map(v=>{const n=v!='req'?0:D.role=='dept'?unread().length:(D.requests||[]).filter(r=>r.status=='Pending').length;return `<button data-view="${v}" class="${view==v?'on':''}">${t(v)}${n?` <em class="badge">${n}</em>`:''}</button>`}).join('')}${D.role=='dept'?`<b>${esc(tr(DEPTS,D.dept))}</b>`:btn('reports','data-act="reports"')}${API?btn('logout','data-act="logout"'):''}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
+  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b class="brand" dir="ltr">RUBY<i>RED</i></b><small>${t('title')}</small></span></h1>${(D.role=='dept'?['dash','req','hist']:['dash','req','buy','hist','stats']).map(v=>{const n=v!='req'?0:D.role=='dept'?unread().length:(D.requests||[]).filter(r=>r.status=='Pending'||r.status=='Accepted').length;return `<button data-view="${v}" class="${view==v?'on':''}">${t(v)}${n?` <em class="badge">${n}</em>`:''}</button>`}).join('')}${D.role=='dept'?`<b>${esc(tr(DEPTS,D.dept))}</b>`:btn('reports','data-act="reports"')}${API?btn('logout','data-act="logout"'):''}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
   $('#main').innerHTML=(API?'':`<p class="st" style="--c:var(--y)">${t('demo')}</p>`)+views[view]();
   if(view=='dash')cards();
 }
@@ -156,17 +158,23 @@ const views={
 
 let seen=[];
 const seenKey=()=>'seen-'+user.toLowerCase();
-const unread=()=>(D.requests||[]).filter(r=>r.status!='Pending'&&!seen.includes(r.id));
+const unread=()=>(D.requests||[]).filter(r=>['Adjusted','Approved','Rejected'].includes(r.status)&&!seen.includes(r.id+r.status));
 function requestsView(){
-  const fresh=D.role=='dept'?unread().map(r=>r.id):[];
+  const adm=D.role!='dept',fresh=adm?[]:unread().map(r=>r.id+r.status);
   if(fresh.length){
     seen.push(...fresh);$('#head .badge')?.remove();
     try{localStorage.setItem(seenKey(),JSON.stringify(seen))}catch(e){}
   }
-  const adm=D.role!='dept',list=[...(D.requests||[])].reverse().sort((a,b)=>(b.status=='Pending')-(a.status=='Pending'));
-  const color={Pending:'y',Approved:'g',Rejected:'r'};
-  const head=['dept','product','qty','date','time','status'].map(k=>`<th>${t(k)}</th>`).join('')+(adm?'<th></th>':'');
-  const body=list.map(r=>`<tr class="${fresh.includes(r.id)?'new':''}"><td>${esc(tr(DEPTS,r.dept))}</td><td>${esc(pn(r.product))}</td><td>${r.qty}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td><td class="st" style="--c:var(--${color[r.status]||'y'})">${T[r.status]?t(r.status):esc(r.status)}</td>${adm?`<td>${r.status=='Pending'?`<button class="main" data-rid="${esc(r.id)}" data-ok="1">${t('approve')}</button> <button data-rid="${esc(r.id)}" data-ok="0">${t('reject')}</button>`:''}</td>`:''}</tr>`).join('');
+  const waiting=r=>adm?r.status=='Pending'||r.status=='Accepted':r.status=='Adjusted';
+  const list=[...(D.requests||[])].reverse().sort((a,b)=>waiting(b)-waiting(a));
+  const color={Approved:'g',Rejected:'r',Declined:'r'};
+  const act=r=>{
+    if(!waiting(r))return '';
+    const id=esc(r.id);
+    return `<button class="main" data-rid="${id}" data-ok="1">${t(adm?'approve':'accept')}</button> <button data-rid="${id}" data-ok="0">${t('reject')}</button>`+(adm?` <button data-adj="${id}">${t('adjust')}</button>`:'');
+  };
+  const head=['dept','product','qty','date','time','status'].map(k=>`<th>${t(k)}</th>`).join('')+'<th></th>';
+  const body=list.map(r=>`<tr class="${fresh.includes(r.id+r.status)?'new':''}"><td>${esc(tr(DEPTS,r.dept))}</td><td>${esc(pn(r.product))}</td><td>${r.qty}${r.orig&&r.orig!=r.qty?` <small>(${t('was')} ${r.orig})</small>`:''}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td><td class="st" style="--c:var(--${color[r.status]||'y'})">${T[r.status]?t(r.status):esc(r.status)}</td><td>${act(r)}</td></tr>`).join('');
   return `<h2>${t('req')}</h2>${list.length?`<div class="wrap"><table><tr>${head}</tr>${body}</table></div>`:`<p>${t('none')}</p>`}`;
 }
 
@@ -306,6 +314,12 @@ document.addEventListener('click',async e=>{
   if(d.view){view=d.view;render()}
   if(d.filter){filter=d.filter;render()}
   if(d.report){report=d.report;showReports()}
+  if(d.adj){
+    const r=D.requests.find(x=>x.id==d.adj),v=prompt(`${t('newQty')} - ${pn(r.product)}`,r.qty);
+    if(v===null)return;
+    if(!(+v>0))return toast('qtyE');
+    b.disabled=true;await send({action:'adjust',rid:d.adj,qty:+v});render();
+  }
   if(d.rid){b.disabled=true;await send({action:'decide',rid:d.rid,approve:d.ok=='1'});render()}
   if(d.act=='logout')location.reload();
   if(d.act=='reports')showReports();
@@ -331,6 +345,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const x=e.target;
   if(x.id=='lang'){L=+x.value;render()}
+  if(x.id=='lang2'){L=+x.value;loginText()}
   if(x.dataset.hf){x.dataset.hf=='d'?fdept=x.value:fprod=x.value;render()}
   if(x.dataset.range){x.dataset.range=='from'?from=x.value:to=x.value;$('#dlg').open?showReports():render()}
   if('min' in x.dataset){await send({action:'min',product:D.products[x.closest('.card').dataset.i].name,min:+x.value});render()}
@@ -362,15 +377,26 @@ function open_(){
   const box=$('#login');$('#lf').classList.add('ok');box.classList.add('gone');
   render();setTimeout(()=>box.remove(),1300);
 }
+let loginError='';
+function loginText(){
+  if(!$('#lf'))return;
+  document.documentElement.lang=['en','ar','tr'][L];
+  document.documentElement.dir=L==1?'rtl':'ltr';
+  document.title='RUBYRED | '+t('title');
+  $('#ltitle').textContent=t('title');
+  $('#un').placeholder=t('uname');$('#pw').placeholder=t('pass');
+  $('#lbtn').textContent=t('signin');$('#eye').setAttribute('aria-label',t('showPw'));
+  $('#msg').textContent=loginError?t(loginError):'';
+}
 async function login(){
   const f=$('#lf'),b=f.querySelector('button');
-  user=$('#un').value.trim();key=$('#pw').value;b.disabled=true;$('#msg').textContent='';$('#load').hidden=false;
+  user=$('#un').value.trim();key=$('#pw').value;b.disabled=true;loginError='';$('#msg').textContent='';$('#load').hidden=false;
   try{
     await call({action:'load'});open_();
     setInterval(async()=>{if(!busy&&!$('#dlg').open&&!document.activeElement.matches('input,select')&&await send({action:'load'}))render()},30000);
   }catch(e){
     const k=e.message=='auth'?'wrong':'net';
-    $('#msg').textContent=`${T[k][1]} / ${T[k][0]}`;
+    loginError=k;$('#msg').textContent=t(k);
     f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');$('#pw').select();b.disabled=false;
   }
   $('#load').hidden=true;
