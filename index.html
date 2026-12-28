@@ -75,18 +75,21 @@ h2{border-inline-start:3px solid var(--thread);padding-inline-start:10px}
 th{border-bottom:2px solid #7d1f30}
 .card:hover{border-color:#7d1f30}
 #login form{box-shadow:0 20px 60px #0009,0 0 40px #b02a4026}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#e5343f;color:#fff;font-style:normal;font-weight:600}
+tr.new{background:#b02a4033}
 </style>
 </head>
 <body>
 <div id="load" hidden></div>
 <div id="login"><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b class="brand" dir="ltr">RUBY<i>RED</i></b><span>Administration Inventory<br>مخزون الشؤون الإدارية</span>
+<input id="un" placeholder="Username / اسم المستخدم" autocomplete="username" autocapitalize="off">
 <div class="pw"><input id="pw" type="password" placeholder="Password / كلمة السر" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false">👁️</button></div><p id="msg" role="alert"></p><button class="main">Login / دخول</button></form></div>
 <header id="head"></header>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
-const API = 'https://script.google.com/macros/s/AKfycbzE_QTsL8Lv0q5pJFtmAco2Q81kOJLBwcLMQ_yio0_1WLCgZqKR-JUWed4la3f3CxeD/exec'; // paste your Apps Script /exec URL here (empty = demo mode)
+const API = 'https://script.google.com/macros/s/AKfycbyR-MmlW_fBl0vCfvllHkZWT3mqCJNYY97eKAfAPsHyi79bbcNMEEDQ3lALtc-94tRj/exec'; // paste your Apps Script /exec URL here (empty = demo mode)
 
 // key: [English, Arabic, Turkish]
 const T={title:['Administration inventory','مخزون الشؤون الإدارية','İdari envanter'],dash:['Dashboard','لوحة المخزون','Panel'],buy:['Add purchase','إضافة مشتريات','Satın alma ekle'],hist:['Transactions','سجل الحركات','İşlemler'],stats:['Analytics','التحليلات','Analizler'],reports:['Reports','التقارير','Raporlar'],refresh:['Refresh','تحديث','Yenile'],
@@ -98,7 +101,7 @@ top:['Most used product','المنتج الأكثر استخداماً','En çok
 ok:['Saved','تم الحفظ','Kaydedildi'],qtyE:['Enter a quantity above zero','أدخل كمية أكبر من صفر','Sıfırdan büyük miktar girin'],deptE:['Choose a department','اختر القسم','Departman seçin'],stock:['Quantity exceeds available stock','الكمية أكبر من المتاح','Miktar mevcut stoktan fazla'],fields:['Fill in all fields','أكمل جميع الحقول','Tüm alanları doldurun'],auth:['Wrong access code. Reload and try again','رمز الدخول خطأ. أعد تحميل الصفحة','Erişim kodu yanlış. Sayfayı yenileyin'],net:['Could not reach the sheet. Check your connection and retry','تعذر الاتصال. تحقق من الإنترنت وأعد المحاولة','Bağlanılamadı. Bağlantıyı kontrol edip tekrar deneyin'],price:['Unit price','سعر الوحدة','Birim fiyat'],cost:['Cost','التكلفة','Maliyet'],plog:['Purchase log','سجل المشتريات','Satın alma kaydı'],
 buyCost:['Total purchase cost','إجمالي تكلفة المشتريات','Toplam alım maliyeti'],useCost:['Total used cost','إجمالي تكلفة المصروف','Toplam kullanım maliyeti'],deptCost:['Highest cost department','أعلى قسم تكلفة','En maliyetli departman'],prodCost:['Highest purchase cost product','أعلى منتج تكلفة في الشراء','Alım maliyeti en yüksek ürün'],asked:['Most requested product','أكثر منتج عليه طلب','En çok talep edilen ürün'],
 similar:['A similar product exists. OK: use it. Cancel: add as new.','يوجد منتج باسم مشابه. موافق: استخدمه. إلغاء: أضف كمنتج جديد.','Benzer ürün var. Tamam: onu kullan. İptal: yeni ekle.'],
-totalCost:['Total cost','إجمالي التكلفة','Toplam maliyet'],stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
+user:['User','المستخدم','Kullanıcı'],request:['Request','طلب','Talep et'],logout:['Log out','خروج','Çıkış'],sent:['Request sent, waiting for approval','تم إرسال الطلب في انتظار الموافقة','Talep gönderildi, onay bekliyor'],done:['This request was already handled','تم التعامل مع الطلب من قبل','Bu talep zaten işlendi'],approve:['Approve','موافقة','Onayla'],reject:['Reject','رفض','Reddet'],Pending:['Pending','قيد الانتظار','Bekliyor'],Approved:['Approved','تمت الموافقة','Onaylandı'],Rejected:['Rejected','مرفوض','Reddedildi'],totalCost:['Total cost','إجمالي التكلفة','Toplam maliyet'],stockR:['Stock report','تقرير المخزون','Stok raporu'],value:['Stock value','قيمة المخزون','Stok değeri'],allD:['All departments','كل الأقسام','Tüm departmanlar'],allP:['All products','كل المنتجات','Tüm ürünler'],
 period:['Data period','فترة البيانات','Veri dönemi'],last:['Last movement','آخر حركة','Son hareket'],count:['Number of products','عدد المنتجات','Ürün sayısı'],moves:['Number of transactions','عدد الحركات','İşlem sayısı'],lowN:['Low stock products','منتجات منخفضة','Düşük stoklu ürün'],outN:['Out of stock products','منتجات نافدة','Tükenen ürün'],summary:['Department summary','ملخص الأقسام','Departman özeti'],
 wrong:['Wrong password','كلمة السر غير صحيحة','Yanlış şifre'],
 demo:['Demo mode: changes are not saved','وضع تجريبي: لا يتم حفظ التغييرات','Demo modu: değişiklikler kaydedilmez']};
@@ -107,7 +110,7 @@ const depts=()=>D.departments?.length?D.departments:Object.keys(DEPTS);
 const deptOpts=sel=>depts().map(k=>`<option value="${esc(k)}" ${k==sel?'selected':''}>${esc(tr(DEPTS,k))}</option>`).join('');
 const UNITS={Piece:['Piece','قطعة','Adet'],Pack:['Pack','عبوة','Paket'],Box:['Box','صندوق','Kutu'],Roll:['Roll','رول','Rulo'],Ream:['Ream','رزمة','Top'],Liter:['Liter','لتر','Litre'],Kg:['Kg','كجم','Kg']};
 
-let L=0,view='dash',filter='all',q='',from='',to='',report='stock',fdept='',fprod='',busy=false,draft={},pending={},key='';
+let L=0,view='dash',filter='all',q='',from='',to='',report='stock',fdept='',fprod='',busy=false,draft={},pending={},key='',user='';
 let D={today:new Date().toLocaleDateString('en-CA'),products:[],usage:[],purchases:[]};
 const CUR='EGP';
 const money=n=>n.toLocaleString('en',{maximumFractionDigits:2})+' '+CUR;
@@ -135,7 +138,7 @@ function render(){
   document.documentElement.lang=['en','ar','tr'][L];
   document.documentElement.dir=L==1?'rtl':'ltr';
   document.title='RUBYRED | '+t('title');
-  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b class="brand" dir="ltr">RUBY<i>RED</i></b><small>${t('title')}</small></span></h1>${['dash','buy','hist','stats'].map(v=>btn(v,`data-view="${v}"`,view==v)).join('')}${btn('reports','data-act="reports"')}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
+  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b class="brand" dir="ltr">RUBY<i>RED</i></b><small>${t('title')}</small></span></h1>${(D.role=='dept'?['dash','req','hist']:['dash','req','buy','hist','stats']).map(v=>{const n=v!='req'?0:D.role=='dept'?unread().length:(D.requests||[]).filter(r=>r.status=='Pending').length;return `<button data-view="${v}" class="${view==v?'on':''}">${t(v)}${n?` <em class="badge">${n}</em>`:''}</button>`}).join('')}${D.role=='dept'?`<b>${esc(tr(DEPTS,D.dept))}</b>`:btn('reports','data-act="reports"')}${API?btn('logout','data-act="logout"'):''}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
   $('#main').innerHTML=(API?'':`<p class="st" style="--c:var(--y)">${t('demo')}</p>`)+views[view]();
   if(view=='dash')cards();
 }
@@ -143,11 +146,29 @@ function render(){
 const views={
   dash:()=>`<div class="row">${['all','safe','mod','low','out'].map(f=>btn(f,`data-filter="${f}"`,filter==f)).join('')}<input id="search" list="names" placeholder="${t('search')}" value="${esc(q)}"><datalist id="names">${D.products.map(p=>`<option value="${esc(pn(p.name))}">`).join('')}</datalist></div><div class="grid" id="cards"></div>`,
   buy:()=>`<h2>${t('buy')}</h2><form id="buy" class="row"><input name="product" list="all" placeholder="${t('product')}" required><datalist id="all">${D.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><input name="qty" type="number" min="0.001" step="any" placeholder="${t('qty')}" required><input name="date" type="date" value="${D.today}" required aria-label="${t('date')}"><input name="price" type="number" min="0" step="any" placeholder="${t('price')}" required><select name="unit" aria-label="${t('unit')}">${opts(UNITS)}</select><button class="main">${t('save')}</button></form>`,
-  hist:()=>{const P=D.products.map(p=>p.name),Ds=[...new Set([...depts(),...D.usage.map(u=>u.dept)])];
+  hist:()=>{if(D.role=='dept')return `<h2>${t('hist')}</h2>${range()}${history()}`;
+    const P=D.products.map(p=>p.name),Ds=[...new Set([...depts(),...D.usage.map(u=>u.dept)])];
     const sel=(k,all,list,v,f)=>`<select data-hf="${k}" aria-label="${t(all)}"><option value="">${t(all)}</option>${list.map(x=>`<option value="${esc(x)}" ${x==v?'selected':''}>${esc(f(x))}</option>`).join('')}</select>`;
     return `<h2>${t('hist')}</h2><div class="filters"><div class="row">${sel('d','allD',Ds,fdept,x=>tr(DEPTS,x))}${sel('p','allP',P,fprod,pn)}</div>${range()}</div>${history()}<h2>${t('plog')}</h2>${plog()}`},
-  stats
+  stats,
+  req:requestsView
 };
+
+let seen=[];
+const seenKey=()=>'seen-'+user.toLowerCase();
+const unread=()=>(D.requests||[]).filter(r=>r.status!='Pending'&&!seen.includes(r.id));
+function requestsView(){
+  const fresh=D.role=='dept'?unread().map(r=>r.id):[];
+  if(fresh.length){
+    seen.push(...fresh);$('#head .badge')?.remove();
+    try{localStorage.setItem(seenKey(),JSON.stringify(seen))}catch(e){}
+  }
+  const adm=D.role!='dept',list=[...(D.requests||[])].reverse().sort((a,b)=>(b.status=='Pending')-(a.status=='Pending'));
+  const color={Pending:'y',Approved:'g',Rejected:'r'};
+  const head=['dept','product','qty','date','time','status'].map(k=>`<th>${t(k)}</th>`).join('')+(adm?'<th></th>':'');
+  const body=list.map(r=>`<tr class="${fresh.includes(r.id)?'new':''}"><td>${esc(tr(DEPTS,r.dept))}</td><td>${esc(pn(r.product))}</td><td>${r.qty}</td><td>${esc(r.date)}</td><td>${esc(r.time)}</td><td class="st" style="--c:var(--${color[r.status]||'y'})">${T[r.status]?t(r.status):esc(r.status)}</td>${adm?`<td>${r.status=='Pending'?`<button class="main" data-rid="${esc(r.id)}" data-ok="1">${t('approve')}</button> <button data-rid="${esc(r.id)}" data-ok="0">${t('reject')}</button>`:''}</td>`:''}</tr>`).join('');
+  return `<h2>${t('req')}</h2>${list.length?`<div class="wrap"><table><tr>${head}</tr>${body}</table></div>`:`<p>${t('none')}</p>`}`;
+}
 
 function cards(){
   const list=D.products.filter(p=>(filter=='all'||state(p)==filter)&&names(p.name).includes(q.toLowerCase()));
@@ -156,14 +177,15 @@ function cards(){
 <div class="bar"><i style="width:${Math.min(100,pct(p))}%"></i></div>
 <div class="nums">${['total','current','used'].map(k=>`<span>${t(k)}<b>${p[k]}</b></span>`).join('')}</div><small>${esc(tr(UNITS,p.unit))}</small>
 <div class="row"><button data-step="-1" aria-label="-">−</button><input type="number" min="0" step="any" value="${d.qty??1}" data-f="qty" aria-label="${t('qty')}"><button data-step="1" aria-label="+">+</button></div>
-<div class="row"><select data-f="dept"><option value="">${t('dept')}</option>${deptOpts(d.dept)}</select></div><div class="row"><button class="main wide" data-act="issue" ${s=='out'?'disabled':''}>${t('issue')}</button></div></article>`}).join('')||`<p>${t('none')}</p>`;
+<div class="row">${D.role=='dept'?`<b>${esc(tr(DEPTS,D.dept))}</b>`:`<select data-f="dept"><option value="">${t('dept')}</option>${deptOpts(d.dept)}</select>`}</div><div class="row"><button class="main wide" data-act="issue" ${s=='out'?'disabled':''}>${t(D.role=='dept'?'request':'issue')}</button></div></article>`}).join('')||`<p>${t('none')}</p>`;
 }
 
 function history(){
   const r=inRange().filter(u=>(!fdept||u.dept==fdept)&&(!fprod||u.product==fprod)).reverse();
+  if(D.role=='dept')return table(['dept','product','qty','date','time'],r.map(u=>[tr(DEPTS,u.dept),u.product,u.qty,u.date,u.time]));
   const cost=u=>u.cost??u.qty*avg(u.product),sum=r.reduce((a,u)=>a+cost(u),0);
   return `<div class="grid total"><div class="card kpi"><i>💰</i><span>${t('totalCost')}${fdept?' - '+esc(tr(DEPTS,fdept)):''}</span><b>${money(sum)}</b><em>${t('moves')}: ${r.length}</em></div></div>`
-    +table(['dept','product','qty','cost','date','time'],r.map(u=>[tr(DEPTS,u.dept),u.product,u.qty,money(cost(u)),u.date,u.time]));
+    +table(['dept','product','qty','cost','date','time','user'],r.map(u=>[tr(DEPTS,u.dept),u.product,u.qty,money(cost(u)),u.date,u.time,u.user||'-']));
 }
 function plog(){
   const r=D.purchases.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(!fprod||x.product==fprod)).reverse();
@@ -254,7 +276,7 @@ function toast(k,good){const e=$('#toast');e.textContent=t(k);e.style.background
 async function call(body){
   if(!API)return demo(body);
   let j;
-  try{j=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,key})})).json()}catch(e){throw Error('net')}
+  try{j=await (await fetch(API,{method:'POST',body:JSON.stringify({...body,user,key})})).json()}catch(e){throw Error('net')}
   if(!j.ok)throw Error(j.error);
   D=j.data;
 }
@@ -271,7 +293,7 @@ async function send(body,slot){
   const sig=JSON.stringify(body);
   const id=pending[sig]??=Date.now()+'-'+Math.random().toString(36).slice(2);
   let ok=false;
-  try{await call({...body,id});ok=true;delete pending[sig];if(slot)delete draft[slot];if(body.action!='load')toast('ok',true)}
+  try{await call({...body,id});ok=true;delete pending[sig];if(slot)delete draft[slot];if(body.action!='load')toast(body.action=='request'?'sent':'ok',true)}
   catch(e){const k=e.message=='qty'?'qtyE':e.message=='dept'?'deptE':T[e.message]?e.message:'net';if(k!='net')delete pending[sig];toast(k)}
   busy=false;$('#load').hidden=true;
   return ok;
@@ -284,18 +306,20 @@ document.addEventListener('click',async e=>{
   if(d.view){view=d.view;render()}
   if(d.filter){filter=d.filter;render()}
   if(d.report){report=d.report;showReports()}
+  if(d.rid){b.disabled=true;await send({action:'decide',rid:d.rid,approve:d.ok=='1'});render()}
+  if(d.act=='logout')location.reload();
   if(d.act=='reports')showReports();
   if(d.act=='close')$('#dlg').close();
   if(d.act=='export')exportXlsx();
   if(d.act=='refresh'&&await send({action:'load'}))render();
   if(d.step){const i=c.querySelector('[data-f=qty]'),p=D.products[c.dataset.i];i.value=Math.min(p.current,Math.max(0,round(+i.value+ +d.step)));(draft[p.name]??={}).qty=i.value}
   if(d.act=='issue'){
-    const p=D.products[c.dataset.i],qty=round(+c.querySelector('[data-f=qty]').value),dept=c.querySelector('[data-f=dept]').value;
+    const p=D.products[c.dataset.i],qty=round(+c.querySelector('[data-f=qty]').value),dept=D.role=='dept'?D.dept:c.querySelector('[data-f=dept]').value;
     if(!(qty>0))return toast('qtyE');
     if(qty>p.current)return toast('stock');
     if(!dept)return toast('deptE');
     b.disabled=true;
-    await send({action:'issue',product:p.name,qty,dept},p.name);
+    await send({action:D.role=='dept'?'request':'issue',product:p.name,qty,dept},p.name);
     render();
   }
 });
@@ -334,15 +358,16 @@ document.addEventListener('submit',async e=>{
 });
 
 function open_(){
+  try{seen=JSON.parse(localStorage.getItem(seenKey()))||[]}catch(e){seen=[]}
   const box=$('#login');$('#lf').classList.add('ok');box.classList.add('gone');
   render();setTimeout(()=>box.remove(),1300);
 }
 async function login(){
   const f=$('#lf'),b=f.querySelector('button');
-  key=$('#pw').value;b.disabled=true;$('#msg').textContent='';$('#load').hidden=false;
+  user=$('#un').value.trim();key=$('#pw').value;b.disabled=true;$('#msg').textContent='';$('#load').hidden=false;
   try{
     await call({action:'load'});open_();
-    setInterval(async()=>{if(!busy&&!$('#dlg').open&&!document.activeElement.matches('input,select')&&await send({action:'load'}))render()},60000);
+    setInterval(async()=>{if(!busy&&!$('#dlg').open&&!document.activeElement.matches('input,select')&&await send({action:'load'}))render()},30000);
   }catch(e){
     const k=e.message=='auth'?'wrong':'net';
     $('#msg').textContent=`${T[k][1]} / ${T[k][0]}`;
