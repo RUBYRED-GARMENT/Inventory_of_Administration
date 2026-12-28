@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0f12">
+<meta name="color-scheme" content="dark">
 <title>RUBYRED | Administration Inventory</title>
 <link rel="icon" href="pic/logooo.png">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <style>
-:root{--bg:#170a0d;--panel:#271116;--line:#54222c;--ink:#f6e9ea;--mute:#c29ca2;--thread:#c0283f;--g:#43c08a;--y:#e8c34a;--r:#ff6b6b}
+:root{color-scheme:dark;--bg:#0e0f12;--panel:#17191e;--line:#34272d;--ink:#e8e9ec;--mute:#959ba6;--thread:#b02a40;--g:#43c08a;--y:#e8c34a;--r:#e8636b}
+html{background:#0e0f12}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif}
 header,main{max-width:1200px;margin:auto;padding:16px}
@@ -35,23 +38,23 @@ dialog{width:min(900px,95vw);background:var(--bg);color:var(--ink);border:1px so
 #toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;padding:12px;border-radius:8px;color:#10151d;text-align:center;z-index:9}
 #load{position:fixed;top:0;inset-inline:0;height:3px;background:var(--thread);animation:p 1s infinite alternate}
 @keyframes p{to{opacity:.2}}[hidden]{display:none!important}
-body{background:radial-gradient(circle at top,#3a0f18,var(--bg) 60%) fixed}
-header{border-bottom-color:#8e1b2e}
-button.on,button.main{background:linear-gradient(135deg,#c0283f,#7a1022)}
-.card{background:linear-gradient(160deg,#321620,var(--panel));transition:transform .25s,box-shadow .25s}
-.card:hover{transform:translateY(-5px);box-shadow:0 12px 28px #c0283f55}
+body{background:var(--bg);min-height:100vh;min-height:100dvh}
+header{border-bottom:1px solid var(--line)}
+button.on,button.main{background:#a01f36}
+.card{background:var(--panel);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0008}
 .anim .card,.anim .wrap{animation:in .5s both}
 .anim .card:nth-child(2n){animation-delay:.08s}.anim .card:nth-child(3n){animation-delay:.16s}
 .anim .bar i{animation:grow .9s ease-out both}
-.kpi{border-inline-start-width:1px;border-top:4px solid var(--thread)}
-.kpi span{color:var(--mute)}.kpi b{display:block;font-size:1.5rem;margin:6px 0}.kpi em{font-style:normal;color:#ff9aa8}
+.kpi{border-inline-start-width:1px;border-top:2px solid var(--thread)}
+.kpi span{color:var(--mute)}.kpi b{display:block;font-size:1.5rem;margin:6px 0}.kpi em{font-style:normal;color:var(--mute)}
 .kpi i{float:inline-end;font-style:normal;font-size:1.6rem}
 button{transition:transform .15s}button:active{transform:scale(.95)}
 @keyframes in{from{opacity:0;transform:translateY(16px)}}@keyframes grow{from{width:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .filters{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;margin:8px 0 20px}.filters .row{margin:0;gap:16px}
-#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:8;background:radial-gradient(circle at top,#4a121e,#170a0d 65%)}
-#login form{width:min(360px,100%);display:grid;gap:14px;text-align:center;padding:32px 24px;border:1px solid var(--line);border-top:4px solid var(--thread);border-radius:14px;background:linear-gradient(160deg,#321620,#1f0d11);box-shadow:0 20px 60px #0009;animation:in .6s both}
+#login{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:8;background:var(--bg)}
+#login form{width:min(360px,100%);display:grid;gap:14px;text-align:center;padding:32px 24px;border:1px solid var(--line);border-top:3px solid var(--thread);border-radius:14px;background:var(--panel);box-shadow:0 20px 60px #0009;animation:in .6s both}
 #login img{height:80px;margin:auto}#login b{font-size:1.5rem;letter-spacing:4px}#login input{text-align:center}#login p{margin:0;min-height:22px;color:var(--r)}
 #login form.shake{animation:shake .5s}
 #login form.ok{border-color:var(--g);box-shadow:0 0 60px #43c08a88;animation:pop .9s both}
@@ -62,11 +65,21 @@ button{transition:transform .15s}button:active{transform:scale(.95)}
 .card .wide{width:100%;padding:13px;font-size:1.15rem}
 .end{margin-inline-start:auto}.total{margin-bottom:16px}
 .pw{display:flex;gap:8px;direction:ltr}.pw input{flex:1}
+.brand{display:block;font:700 1.7rem/1.2 Cinzel,Georgia,serif;letter-spacing:5px;color:#f3eced}
+.brand i{font-style:normal;color:#d8405a}
+.brand::after{content:'';display:block;height:2px;margin-top:4px;background:linear-gradient(90deg,transparent,#b02a40,transparent)}
+#login .brand{font-size:2rem}
+body{background:linear-gradient(#2a0d14,var(--bg) 320px) no-repeat var(--bg)}
+header{border-bottom-color:#7d1f30}
+h2{border-inline-start:3px solid var(--thread);padding-inline-start:10px}
+th{border-bottom:2px solid #7d1f30}
+.card:hover{border-color:#7d1f30}
+#login form{box-shadow:0 20px 60px #0009,0 0 40px #b02a4026}
 </style>
 </head>
 <body>
 <div id="load" hidden></div>
-<div id="login"><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b dir="ltr">RUBYRED</b><span>Administration Inventory<br>مخزون الشؤون الإدارية</span>
+<div id="login"><form id="lf"><img src="pic/logooo.png" alt="" onerror="this.remove()"><b class="brand" dir="ltr">RUBY<i>RED</i></b><span>Administration Inventory<br>مخزون الشؤون الإدارية</span>
 <div class="pw"><input id="pw" type="password" placeholder="Password / كلمة السر" autocomplete="current-password" required><button type="button" id="eye" aria-label="Show password" aria-pressed="false">👁️</button></div><p id="msg" role="alert"></p><button class="main">Login / دخول</button></form></div>
 <header id="head"></header>
 <main id="main"></main>
@@ -122,7 +135,7 @@ function render(){
   document.documentElement.lang=['en','ar','tr'][L];
   document.documentElement.dir=L==1?'rtl':'ltr';
   document.title='RUBYRED | '+t('title');
-  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b dir="ltr">RUBYRED</b><small>${t('title')}</small></span></h1>${['dash','buy','hist','stats'].map(v=>btn(v,`data-view="${v}"`,view==v)).join('')}${btn('reports','data-act="reports"')}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
+  $('#head').innerHTML=`<h1><img src="pic/logooo.png" alt="RUBYRED" onerror="this.remove()"><span><b class="brand" dir="ltr">RUBY<i>RED</i></b><small>${t('title')}</small></span></h1>${['dash','buy','hist','stats'].map(v=>btn(v,`data-view="${v}"`,view==v)).join('')}${btn('reports','data-act="reports"')}${btn('refresh','data-act="refresh"')}<select id="lang" aria-label="Language">${['English','العربية','Türkçe'].map((n,i)=>`<option value="${i}" ${i==L?'selected':''}>${n}</option>`).join('')}</select>`;
   $('#main').innerHTML=(API?'':`<p class="st" style="--c:var(--y)">${t('demo')}</p>`)+views[view]();
   if(view=='dash')cards();
 }
