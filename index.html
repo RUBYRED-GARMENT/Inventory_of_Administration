@@ -291,7 +291,7 @@ async function call(body){
 function demo(b){
   const p=D.products.find(x=>x.name.toLowerCase()==String(b.product).toLowerCase());
   if(b.action=='issue'){p.used=round(p.used+b.qty);p.current=round(p.total-p.used);D.usage.push({cost:b.qty*avg(p.name),product:p.name,dept:b.dept,qty:b.qty,date:D.today,time:new Date().toTimeString().slice(0,8)})}
-  if(b.action=='purchase'){D.purchases.push({product:p?p.name:b.product,qty:b.qty,date:b.date,unit:p?p.unit:b.unit,price:b.price});if(p){p.total+=b.qty;p.current=round(p.total-p.used)}else D.products.push({name:b.product,total:b.qty,used:0,current:b.qty,unit:b.unit,min:0})}
+  if(b.action=='purchase'){D.purchases.push({product:p?p.name:b.product,qty:b.qty,date:b.date,unit:p?p.unit:b.unit,price:b.price});if(p){p.total=p.current=round(p.current+b.qty);p.used=0}else D.products.push({name:b.product,total:b.qty,used:0,current:b.qty,unit:b.unit,min:0})}
   if(b.action=='min')p.min=b.min;
 }
 async function send(body,slot){
